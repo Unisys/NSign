@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Linq;
 
 namespace NSign.Signatures
 {
@@ -108,7 +109,9 @@ namespace NSign.Signatures
                 throw new InvalidOperationException("Cannot add a '@signature-params' component to a SignatureParamsComponent.");
             }
 
-            if (components.Contains(component))
+            // RFC 9421 §2: identifiers with the same name are distinct if any of their parameters differ. Contains
+            // would use IEquatable<SignatureComponent>, which ignores derived parameters such as key and name.
+            if (components.Any(existing => existing.Equals((object)component)))
             {
                 throw new InvalidOperationException($"The component '{component}' has already been added. " +
                     "Adding the same component twice is not allowed");

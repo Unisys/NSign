@@ -52,6 +52,7 @@ namespace NSign.Signatures
             Assert.True(c1.Equals(queryParam));
             Assert.True(queryParam.Equals(c2));
             Assert.False(queryParam.Equals(c3));
+            Assert.False(queryParam.Equals((object)c3));
 
             Assert.False(c1.Equals((object?)null));
             Assert.False(c1!.Equals(new object()));

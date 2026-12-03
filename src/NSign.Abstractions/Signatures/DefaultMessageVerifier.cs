@@ -293,7 +293,9 @@ namespace NSign.Signatures
 
             foreach (SignatureComponent component in options.RequiredSignatureComponents)
             {
-                if (!presentComponents.Contains(component))
+                // RFC 9421 §2: a component with other parameters (another key or name) is a different component.
+                // Contains would use IEquatable<SignatureComponent>, which ignores those derived parameters.
+                if (!presentComponents.Any(present => present.Equals((object)component)))
                 {
                     logger.LogDebug("Required component '{component}' is not present in signature input spec.", component);
                     allComponentsPresent = false;
