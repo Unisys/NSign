@@ -6,7 +6,7 @@ namespace NSign.Signatures
 {
     public sealed class QueryParamComponentTests
     {
-        private readonly QueryParamComponent queryParam = new QueryParamComponent("myParam");
+        private readonly QueryParamComponent queryParam = new("myParam");
 
         [Theory]
         [InlineData(null)]
@@ -37,27 +37,31 @@ namespace NSign.Signatures
         [InlineData("r%C3%A9sumé", "résumé")]
         public void NameParameterIsNormalized(string inputName, string parameterName)
         {
-            QueryParamComponent queryParam = new QueryParamComponent(inputName);
+            QueryParamComponent queryParam = new(inputName);
             Assert.Equal(parameterName, queryParam.Name);
         }
 
         [Fact]
         public void EqualsWorks()
         {
-            QueryParamComponent c1 = new QueryParamComponent("myParam");
-            QueryParamComponent c2 = new QueryParamComponent("MyParam");
-            QueryParamComponent c3 = new QueryParamComponent("my-param");
+            QueryParamComponent c1 = new("myParam");
+            QueryParamComponent c2 = new("MyParam");
+            QueryParamComponent c3 = new("my-param");
+            QueryParamComponent c4 = new("myParam", bindRequest: true);
 
             Assert.True(queryParam.Equals(c1));
             Assert.True(c1.Equals(queryParam));
             Assert.True(queryParam.Equals(c2));
             Assert.False(queryParam.Equals(c3));
             Assert.False(queryParam.Equals((object)c3));
+            Assert.False(queryParam.Equals(c4));
+            Assert.False(queryParam.Equals((object)c4));
 
             Assert.False(c1.Equals((object?)null));
             Assert.False(c1!.Equals(new object()));
 
             Assert.True(queryParam.Equals(queryParam));
+            Assert.False(queryParam.Equals(null));
         }
 
         [Fact]
