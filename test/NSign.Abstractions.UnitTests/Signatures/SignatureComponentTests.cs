@@ -28,10 +28,10 @@ namespace NSign.Signatures
         [Fact]
         public void EqualsWorks()
         {
-            CompA c1 = new CompA(SignatureComponentType.HttpHeader, "Equals-Works");
-            CompA c2 = new CompA(SignatureComponentType.HttpHeader, "equals-works");
-            CompB c3 = new CompB(SignatureComponentType.HttpHeader, "Equals-Works");
-            CompA c4 = new CompA(SignatureComponentType.HttpHeader, "equalsworks");
+            CompA c1 = new(SignatureComponentType.HttpHeader, "Equals-Works");
+            CompA c2 = new(SignatureComponentType.HttpHeader, "equals-works");
+            CompB c3 = new(SignatureComponentType.HttpHeader, "Equals-Works");
+            CompA c4 = new(SignatureComponentType.HttpHeader, "equalsworks");
 
             Assert.False(c1.Equals((object?)null));
             Assert.False(c1!.Equals(new object()));
@@ -42,13 +42,15 @@ namespace NSign.Signatures
 
             Assert.False(c1.Equals(c3));
             Assert.False(c1.Equals(c4));
+
+            Assert.False(c1.Equals(null));
         }
 
         [Fact]
         public void AcceptCallsVisitor()
         {
-            Mock<ISignatureComponentVisitor> mockVisitor = new Mock<ISignatureComponentVisitor>(MockBehavior.Strict);
-            CompA comp = new CompA(SignatureComponentType.HttpHeader, "Accept-Calls-Visitor");
+            Mock<ISignatureComponentVisitor> mockVisitor = new(MockBehavior.Strict);
+            CompA comp = new(SignatureComponentType.HttpHeader, "Accept-Calls-Visitor");
 
             mockVisitor.Setup(v => v.Visit(It.Is<SignatureComponent>(c => c == comp)));
 
