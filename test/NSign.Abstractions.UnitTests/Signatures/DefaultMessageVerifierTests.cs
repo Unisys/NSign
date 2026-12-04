@@ -399,6 +399,25 @@ namespace NSign.Signatures
             Assert.Equal("SignatureInputError:unittest=SignatureInputComponentMissing", result);
         }
 
+        [Fact]
+        public async Task VerifyMessageAsyncReportsSignatureInputErrorWhenOnlyAnotherDictionaryKeyIsCovered()
+        {
+            options.SignaturesToVerify.Add("unittest");
+            options.AlgorithmRequired = options.CreatedRequired = options.ExpiresRequired = options.KeyIdRequired = options.NonceRequired = false;
+            options.MaxSignatureAge = null;
+            options.RequiredSignatureComponents.Add(new HttpHeaderDictionaryStructuredComponent("signature-agent", "outer"));
+
+            mockContext.SetupGet(c => c.HasResponse).Returns(false);
+            mockContext.SetupGet(c => c.VerificationOptions).Returns(options);
+
+            mockContext.Setup(c => c.GetRequestHeaderValues("signature")).Returns(new string[] { "unittest=:Test:", });
+            mockContext.Setup(c => c.GetRequestHeaderValues("signature-input")).Returns(new string[] { "unittest=(\"signature-agent\";key=\"inner\")", });
+
+            await verifier.VerifyMessageAsync(mockContext.Object);
+
+            Assert.Equal("SignatureInputError:unittest=SignatureInputComponentMissing", result);
+        }
+
         [Theory]
         [InlineData(true)]
         [InlineData(false)]

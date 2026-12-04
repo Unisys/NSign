@@ -79,7 +79,7 @@ namespace NSign.Signatures
         {
             if (obj is QueryParamComponent queryParam)
             {
-                return base.Equals(queryParam);
+                return Equals(queryParam);
             }
 
             return false;

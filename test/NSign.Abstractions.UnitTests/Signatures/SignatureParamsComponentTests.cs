@@ -129,5 +129,36 @@ namespace NSign.Signatures
                 "The component '@query-param;name=abcdef' has already been added. Adding the same component twice is not allowed",
                 ex.Message);
         }
+
+        [Fact]
+        public void AddComponentAcceptsComponentsWithDistinctParameters()
+        {
+            // RFC 9421 §2: identifiers with the same name are distinct if any of their parameters differ.
+            signatureParams
+                .AddComponent(new HttpHeaderDictionaryStructuredComponent("signature-agent", "inner"))
+                .AddComponent(new HttpHeaderDictionaryStructuredComponent("signature-agent", "outer"))
+                .AddComponent(new QueryParamComponent("from"))
+                .AddComponent(new QueryParamComponent("to"))
+                ;
+
+            Assert.Equal(4, signatureParams.Components.Count);
+
+            InvalidOperationException ex = Assert.Throws<InvalidOperationException>(
+                () => signatureParams.AddComponent(new HttpHeaderDictionaryStructuredComponent("signature-agent", "outer")));
+            Assert.Equal(
+                "The component 'signature-agent;key=outer' has already been added. Adding the same component twice is not allowed",
+                ex.Message);
+        }
+
+        [Fact]
+        public void CtorParsesDictionaryMembersWithDistinctKeys()
+        {
+            SignatureParamsComponent parsed = new SignatureParamsComponent(
+                "(\"signature-agent\";key=\"inner\" \"signature-agent\";key=\"outer\")");
+
+            Assert.Collection(parsed.Components,
+                (c) => Assert.Equal("inner", Assert.IsType<HttpHeaderDictionaryStructuredComponent>(c).Key),
+                (c) => Assert.Equal("outer", Assert.IsType<HttpHeaderDictionaryStructuredComponent>(c).Key));
+        }
     }
 }
