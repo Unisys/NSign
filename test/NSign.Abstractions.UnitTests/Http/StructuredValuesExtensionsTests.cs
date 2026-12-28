@@ -1,8 +1,6 @@
 ﻿using StructuredFieldValues;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Reflection;
 using Xunit;
 
 namespace NSign.Http
@@ -92,15 +90,14 @@ namespace NSign.Http
         public void SerializeAsParametersWorks()
         {
             string actual = StructuredValuesExtensions.SerializeAsParameters(
-                new KeyValuePair<string, object>[]
-                {
-                    new KeyValuePair<string, object>("string", "def\\\""),
-                    new KeyValuePair<string, object>("bool1", true),
-                    new KeyValuePair<string, object>("bool2", false),
-                    new KeyValuePair<string, object>("int", -1234),
-                    new KeyValuePair<string, object>("bytes1", new byte[] { 0x09, 0xa7, 0xde, }),
-                    new KeyValuePair<string, object>("bytes2", new ReadOnlyMemory<byte>(new byte[] { 0x45, 0xe6, 0xa5, })),
-                });
+                [
+                    new("string", "def\\\""),
+                    new("bool1", true),
+                    new("bool2", false),
+                    new("int", -1234),
+                    new("bytes1", new byte[] { 0x09, 0xa7, 0xde, }),
+                    new("bytes2", new ReadOnlyMemory<byte>([ 0x45, 0xe6, 0xa5, ])),
+                ]);
             Assert.Equal(";string=\"def\\\\\\\"\";bool1;bool2=?0;int=-1234;bytes1=:Cafe:;bytes2=:Real:", actual);
         }
 
@@ -128,7 +125,7 @@ namespace NSign.Http
         [InlineData(StructuredFieldType.List, @"""abc")]
         public void TryParseStructuredFieldValueFailsForInvalidInput(StructuredFieldType type, string input)
         {
-            Assert.False(type.TryParseStructuredFieldValue(new string[] { input }, out StructuredFieldValue value));
+            Assert.False(type.TryParseStructuredFieldValue([input], out StructuredFieldValue value));
             Assert.Equal(StructuredFieldType.Unknown, value.Type);
 
             try
@@ -166,7 +163,7 @@ namespace NSign.Http
             StructuredFieldType expectedType,
             string expectedOutout)
         {
-            Assert.True(expectedType.TryParseStructuredFieldValue(new string[] { input, }, out StructuredFieldValue value));
+            Assert.True(expectedType.TryParseStructuredFieldValue([input,], out StructuredFieldValue value));
             Assert.Equal(expectedType, value.Type);
             Assert.Equal(expectedOutout, value.Serialize());
         }
@@ -176,7 +173,7 @@ namespace NSign.Http
         [InlineData((StructuredFieldType)999, "blah")]
         public void TryParseStructuredFieldValueFailsForUnsupportedTypes(StructuredFieldType type, string input)
         {
-            Assert.False(type.TryParseStructuredFieldValue(new string[] { input, }, out StructuredFieldValue value));
+            Assert.False(type.TryParseStructuredFieldValue([input,], out StructuredFieldValue value));
             Assert.Equal(StructuredFieldType.Unknown, value.Type);
         }
     }
