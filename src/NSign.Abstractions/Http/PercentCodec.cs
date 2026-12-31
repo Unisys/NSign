@@ -13,9 +13,11 @@ namespace NSign.Http
         /// <summary>
         /// Regex to match all characters that need percent encoding. This is the set of all non-ASCII code points, as
         /// well as ASCII code points except alpha-numeric ASCII plus '*', '-', '.', '_'. Thus, it's easier to create
-        /// a regular expression that is based on the code points that do <b>not</b> require encoding.
+        /// a regular expression that is based on the code points that do <b>not</b> require encoding. Surrogate pairs
+        /// are matched as a whole, since they must be encoded together as a single code point.
         /// </summary>
-        private static readonly Regex EncodingNeeded = new Regex("[^a-zA-Z0-9*\\-._]", RegexOptions.Singleline);
+        private static readonly Regex EncodingNeeded = new Regex(
+            "[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^a-zA-Z0-9*\\-._]", RegexOptions.Singleline);
 
         /// <summary>
         /// Pre-calculated replacement strings for percent encoding of individual byte values.

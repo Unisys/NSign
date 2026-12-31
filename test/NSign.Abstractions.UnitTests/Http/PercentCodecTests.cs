@@ -10,6 +10,8 @@ namespace NSign.Http
         [InlineData("≡", "%E2%89%A1")]
         [InlineData("‽", "%E2%80%BD")]
         [InlineData("Say what‽", "Say%20what%E2%80%BD")]
+        [InlineData("😀", "%F0%9F%98%80")]
+        [InlineData("a😀🚀b", "a%F0%9F%98%80%F0%9F%9A%80b")]
         [InlineData("abcABC0123*-._", "abcABC0123*-._")]
         [InlineData("abc+def", "abc%2Bdef")]
         public void EncodeWorks(string input, string expectedOutput)
@@ -23,6 +25,8 @@ namespace NSign.Http
         [InlineData("≡", "%E2%89%A1")]
         [InlineData("‽", "%E2%80%BD")]
         [InlineData("Say what‽", "Say%20what%E2%80%BD")]
+        [InlineData("😀", "%F0%9F%98%80")]
+        [InlineData("a😀🚀b", "a%F0%9F%98%80%F0%9F%9A%80b")]
         [InlineData("abcABC0123*-._", "abcABC0123*-._")]
         [InlineData("abc+def", "abc%2Bdef")]
         public void EncodeWithDecodeFirstWorks(string input, string expectedOutput)

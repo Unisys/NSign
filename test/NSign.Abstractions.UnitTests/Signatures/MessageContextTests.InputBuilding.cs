@@ -331,6 +331,27 @@ namespace NSign.Signatures
         }
 
         [Theory]
+        [InlineData("", "")]
+        [InlineData("a b", "a%20b")]
+        [InlineData("a+b", "a%2Bb")]
+        [InlineData("a%20b", "a%2520b")]
+        [InlineData("user@example.com", "user%40example.com")]
+        [InlineData("café", "caf%C3%A9")]
+        [InlineData("😀", "%F0%9F%98%80")]
+        public void GetSignatureInputEncodesQueryParamValueForParsedInput(string value, string expectedValue)
+        {
+            context.OnGetQueryParamValues = (paramName) => new string[] { value, };
+            context.HasResponseValue = false;
+
+            SignatureInputSpec spec = new SignatureInputSpec("test", "(\"@query-param\";name=\"q\")");
+            ReadOnlyMemory<byte> input = context.GetSignatureInput(spec.SignatureParameters, out string inputStr);
+
+            Assert.Equal(
+                $"\"@query-param\";name=\"q\": {expectedValue}\n\"@signature-params\": {inputStr}",
+                Encoding.UTF8.GetString(input.Span));
+        }
+
+        [Theory]
         [InlineData(200)]
         [InlineData(404)]
         [InlineData(503)]

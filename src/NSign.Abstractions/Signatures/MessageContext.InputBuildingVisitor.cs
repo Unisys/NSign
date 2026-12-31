@@ -386,7 +386,7 @@ namespace NSign.Signatures
                 }
                 else
                 {
-                    AddInput(component.OriginalIdentifier, value);
+                    AddInput(component.OriginalIdentifier, PercentCodec.Encode(value));
                 }
             }
 
